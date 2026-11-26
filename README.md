@@ -1,23 +1,244 @@
-# game-tracker
+# 🎮 Game Tracker
 
-To install dependencies:
+**Game Tracker** — веб-приложение для ведения личной коллекции пройденных видеоигр. Позволяет сохранять историю прохождения, выставлять собственные оценки, оставлять отзывы и отслеживать игровые предпочтения.
+
+Проект также включает систему предложений игр, голосования и административную панель для управления контентом.
+
+## ✨ Возможности
+
+### 🎯 Каталог игр
+
+- Просмотр списка пройденных игр.
+- Поиск игр по названию.
+- Фильтрация по жанрам.
+- Отображение обложек игр и оценок Metacritic.
+- Просмотр личной оценки и отзыва.
+- Отображение платформы и даты прохождения.
+
+### 🔍 Интеграция с RAWG API
+
+- Поиск игр по названию.
+- Получение информации об играх.
+- Получение подборки популярных игр с высокими оценками Metacritic.
+- Исключение уже пройденных игр из подборки рекомендаций.
+
+### 🗳️ Предложения и голосования
+
+- Возможность предложить игру для добавления в коллекцию.
+- Голосование за предложенные игры.
+- Отображение количества голосов.
+- Система опросов с подсчётом результатов.
+- Защита пользовательских действий с помощью Cloudflare Turnstile.
+
+### 🔐 Административная панель
+
+- Авторизация администратора.
+- Поиск игр через RAWG API.
+- Добавление игр в коллекцию.
+- Указание платформы, жанра и даты прохождения.
+- Добавление собственной оценки и отзыва.
+
+## 🛠️ Технологический стек
+
+| Категория                   | Технологии             |
+| --------------------------- | ---------------------- |
+| Язык программирования       | TypeScript             |
+| Runtime и пакетный менеджер | Bun                    |
+| Frontend                    | React 19, Vite         |
+| Backend                     | Elysia                 |
+| Стилизация                  | Tailwind CSS 4         |
+| База данных                 | PostgreSQL             |
+| ORM                         | Drizzle ORM            |
+| Работа с запросами          | TanStack Query, Axios  |
+| Формы                       | React Hook Form        |
+| Работа с URL-параметрами    | nuqs                   |
+| Уведомления                 | Sonner                 |
+| Внешнее API                 | RAWG API               |
+| Защита от ботов             | Cloudflare Turnstile   |
+| Контейнеризация             | Docker, Docker Compose |
+
+## 🏗️ Архитектура проекта
+
+Проект разделён на клиентскую и серверную части. Для взаимодействия между ними используется REST API.
+
+```text
+game-tracker/
+│
+├── drizzle/                  # Миграции базы данных
+│
+├── public/                   # Статические файлы
+│
+├── src/
+│   ├── client/               # Frontend
+│   │   ├── api/              # Настройка HTTP-клиента
+│   │   ├── components/       # Компоненты интерфейса
+│   │   ├── hooks/            # Пользовательские хуки
+│   │   ├── pages/            # Страницы приложения
+│   │   └── utils/            # Вспомогательные функции
+│   │
+│   ├── server/               # Backend
+│   │   ├── db/               # Подключение и схема БД
+│   │   ├── lib/              # Серверные утилиты
+│   │   ├── middleware/       # Middleware
+│   │   └── routes/           # API-маршруты
+│   │
+│   └── shared/               # Общие типы
+│
+├── Dockerfile.backend
+├── Dockerfile.frontend
+├── docker-compose.yml
+├── docker-compose.prod.yml
+├── drizzle.config.ts
+├── package.json
+└── vite.config.ts
+```
+
+## 🚀 Установка и запуск
+
+### Требования
+
+Перед началом работы необходимо установить:
+
+- [Bun](https://bun.com/)
+- [Node.js](https://nodejs.org/) (при необходимости для сопутствующих инструментов)
+- [PostgreSQL](https://www.postgresql.org/) версии 17 или выше
+
+### 1. Клонирование репозитория
+
+```bash
+git clone https://github.com/nothingwe540945/game-tracker.git
+
+cd game-tracker
+```
+
+### 2. Установка зависимостей
 
 ```bash
 bun install
 ```
 
-To run:
+### 3. Настройка переменных окружения
 
-```bash
-bun run index.ts
+Создайте файл `.env` в корне проекта:
+
+```env
+# Сервер
+PORT=4200
+NODE_ENV=development
+
+# База данных
+DATABASE_URL=postgres://postgres:your_password@localhost:5432/g_by_nothingwe
+
+# JWT
+JWT_SECRET=your_long_random_secret
+
+# RAWG API
+RAWG_API_KEY=your_rawg_api_key
+
+# Cloudflare Turnstile
+CLOUDFLARE_TURNSTILE_SECRETKEY=your_turnstile_secret_key
+VITE_TURNSTILE_SITE_KEY=your_turnstile_site_key
+
+# Адрес backend для проксирования запросов Vite
+SERVER_URL=http://localhost:4200
 ```
 
-To type check:
+Для работы с RAWG API необходимо получить API-ключ на [RAWG](https://rawg.io/apidocs).
+
+Для работы Cloudflare Turnstile необходимо создать сайт в [Cloudflare Dashboard](https://dash.cloudflare.com/) и получить Site Key и Secret Key.
+
+**Важно:** не добавляйте `.env` в Git. Для production используйте собственные секретные ключи и пароли.
+
+### 4. Создание базы данных
+
+Создайте в PostgreSQL базу данных с именем `g_by_nothingwe`.
+
+Затем примените схему:
 
 ```bash
-bun check
+bun run db:push
 ```
 
-Run `bun fmt` to format the code.
+### 5. Заполнение начальными данными
 
-This project was created using `bun init` in bun v1.4.4. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+```bash
+bun run db:seed
+```
+
+Seed создаёт начальный набор жанров, администратора и опрос.
+
+**Важно:** текущая реализация seed содержит тестовые учётные данные администратора. Перед production-развёртыванием замените их на безопасные.
+
+### 6. Запуск приложения
+
+```bash
+bun run dev
+```
+
+Команда одновременно запускает frontend и backend в режиме разработки.
+
+По умолчанию:
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:4200
+
+## 🐳 Запуск через Docker
+
+Для запуска приложения с помощью Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+Для production-конфигурации:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Перед запуском необходимо настроить переменные окружения и проверить конфигурацию Nginx (`nginx/frontend.conf`).
+
+Для production-развёртывания обязательно замените тестовые пароли и используйте надёжные секреты.
+
+## 🗄️ Работа с базой данных
+
+В проекте используется Drizzle ORM.
+
+Доступные команды:
+
+| Команда               | Назначение                         |
+| --------------------- | ---------------------------------- |
+| `bun run db:push`     | Синхронизация схемы с базой данных |
+| `bun run db:generate` | Генерация миграций                 |
+| `bun run db:migrate`  | Применение миграций                |
+| `bun run db:seed`     | Заполнение начальными данными      |
+
+## 📡 API
+
+Основные группы API-маршрутов:
+
+| Метод | Endpoint                    | Назначение                 |
+| ----- | --------------------------- | -------------------------- |
+| GET   | `/api/games`                | Получение списка игр       |
+| GET   | `/api/games/:slug`          | Получение игры по slug     |
+| POST  | `/api/games`                | Добавление игры            |
+| GET   | `/api/genres`               | Получение списка жанров    |
+| POST  | `/api/auth/login`           | Авторизация администратора |
+| POST  | `/api/auth/logout`          | Выход из системы           |
+| GET   | `/api/rawg/top`             | Получение популярных игр   |
+| GET   | `/api/rawg/search`          | Поиск игр через RAWG       |
+| GET   | `/api/polls`                | Получение активных опросов |
+| POST  | `/api/polls/:id/vote`       | Голосование в опросе       |
+| GET   | `/api/suggestions`          | Получение предложений      |
+| POST  | `/api/suggestions`          | Добавление предложения     |
+| POST  | `/api/suggestions/:id/vote` | Голосование за игру        |
+
+Некоторые маршруты требуют авторизации администратора или проверки Cloudflare Turnstile.
+
+## 📌 Дополнительная информация
+
+- Данные приложения хранятся в PostgreSQL.
+- Для идентификации игр из RAWG используется внешний ID.
+- Для авторизации администратора используется JWT в HTTP-only cookie.
+- Голосования защищены проверкой IP-адреса в виде хеша и Cloudflare Turnstile.
+- Для получения популярных игр используется кэширование результатов на стороне сервера.
